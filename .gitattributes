@@ -1,0 +1,13 @@
+# Store and check out text files with LF line endings, on every OS
+* text=auto eol=lf
+
+# Windows batch scripts need CRLF to run correctly
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Never touch line endings or diff these: they are binary
+*.png   binary
+*.jpg   binary
+*.gif   binary
+*.ico   binary
+*.woff2 binary
