@@ -1,6 +1,9 @@
-@Campetto.Api_HostAddress = http://localhost:5115
+@Campetto.Api_HostAddress = https://localhost:7006
 
-GET {{Campetto.Api_HostAddress}}/weatherforecast/
+GET {{Campetto.Api_HostAddress}}/openapi/v1.json
 Accept: application/json
 
 ###
+
+GET {{Campetto.Api_HostAddress}}/api/nope
+Accept: application/json

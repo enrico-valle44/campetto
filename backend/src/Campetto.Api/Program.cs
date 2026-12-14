@@ -3,6 +3,7 @@ using Serilog;
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .CreateBootstrapLogger();
+
 try
 {
     var builder = WebApplication.CreateBuilder(args);
@@ -14,13 +15,15 @@ try
         .WriteTo.Console());
 
     // Add services to the container.
-
+    builder.Services.AddProblemDetails();
     builder.Services.AddControllers();
     // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
     builder.Services.AddOpenApi();
 
     var app = builder.Build();
 
+    app.UseExceptionHandler();
+    app.UseStatusCodePages();
     app.UseSerilogRequestLogging();
 
     // Configure the HTTP request pipeline.
