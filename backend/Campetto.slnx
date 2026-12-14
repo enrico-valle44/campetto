@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Campetto.Api/Campetto.Api.csproj" />
+    <Project Path="src/Campetto.Domain/Campetto.Domain.csproj" />
+    <Project Path="src/Campetto.Infrastructure/Campetto.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Campetto.IntegrationTests/Campetto.IntegrationTests.csproj" />
+    <Project Path="tests/Campetto.UnitTests/Campetto.UnitTests.csproj" />
+  </Folder>
+</Solution>
