@@ -1,5 +1,7 @@
 using Campetto.Infrastructure;
 
+using Scalar.AspNetCore;
+
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -21,6 +23,7 @@ try
     builder.Services.AddControllers();
     builder.Services.AddOpenApi();
     builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddOpenApi();
 
     var app = builder.Build();
 
@@ -32,6 +35,7 @@ try
     if (app.Environment.IsDevelopment())
     {
         app.MapOpenApi();
+        app.MapScalarApiReference();
     }
 
     app.UseHttpsRedirection();

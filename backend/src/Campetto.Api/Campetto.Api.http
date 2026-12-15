@@ -1,14 +1,18 @@
 @Campetto.Api_HostAddress = https://localhost:7006
 
+GET {{Campetto.Api_HostAddress}}/api/info
+Accept: application/json
+
+###
+
+GET {{Campetto.Api_HostAddress}}/health
+
+###
+
 GET {{Campetto.Api_HostAddress}}/openapi/v1.json
 Accept: application/json
 
 ###
 
 GET {{Campetto.Api_HostAddress}}/api/nope
-Accept: application/json
-
-###
-
-GET {{Campetto.Api_HostAddress}}/health
 Accept: application/json
