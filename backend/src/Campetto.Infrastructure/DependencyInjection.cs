@@ -23,6 +23,7 @@ public static class DependencyInjection
             options.UseNpgsql(databaseOptions.Value.ConnectionString);
         });
 
+        services.AddHealthChecks().AddDbContextCheck<CampettoDbContext>();
         return services;
     }
 }
