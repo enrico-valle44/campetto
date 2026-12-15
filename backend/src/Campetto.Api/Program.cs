@@ -1,3 +1,5 @@
+using Campetto.Infrastructure;
+
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -17,8 +19,8 @@ try
     // Add services to the container.
     builder.Services.AddProblemDetails();
     builder.Services.AddControllers();
-    // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
     builder.Services.AddOpenApi();
+    builder.Services.AddInfrastructure(builder.Configuration);
 
     var app = builder.Build();
 
