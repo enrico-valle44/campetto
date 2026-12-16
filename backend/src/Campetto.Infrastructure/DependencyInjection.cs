@@ -10,12 +10,14 @@ namespace Campetto.Infrastructure;
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
-       this IServiceCollection services, IConfiguration configuration)
+       this IServiceCollection services, IConfiguration configuration, bool validateOnStart)
     {
-        services.AddOptions<DatabaseOptions>()
+        var databaseOptionsBuilder = services.AddOptions<DatabaseOptions>()
             .Configure(options => options.ConnectionString = configuration.GetConnectionString("Default") ?? string.Empty)
-            .Validate(options => !string.IsNullOrWhiteSpace(options.ConnectionString), "ConnectionStrings:Default is not configured.")
-            .ValidateOnStart();
+            .Validate(options => !string.IsNullOrWhiteSpace(options.ConnectionString), "ConnectionStrings:Default is not configured.");
+
+        if (validateOnStart)
+            databaseOptionsBuilder.ValidateOnStart();
 
         services.AddDbContext<CampettoDbContext>((serviceProvider, options) =>
         {

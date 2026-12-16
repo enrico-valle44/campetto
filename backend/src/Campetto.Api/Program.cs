@@ -1,3 +1,5 @@
+using System.Reflection;
+
 using Campetto.Infrastructure;
 
 using Scalar.AspNetCore;
@@ -12,6 +14,8 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
+    var isOpenApiGeneration = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
+
     builder.Services.AddSerilog((services, loggerConfig) => loggerConfig
         .ReadFrom.Configuration(builder.Configuration)
         .ReadFrom.Services(services)
@@ -22,8 +26,7 @@ try
     builder.Services.AddProblemDetails();
     builder.Services.AddControllers();
     builder.Services.AddOpenApi();
-    builder.Services.AddInfrastructure(builder.Configuration);
-    builder.Services.AddOpenApi();
+    builder.Services.AddInfrastructure(builder.Configuration, validateOnStart: !isOpenApiGeneration);
 
     var app = builder.Build();
 
