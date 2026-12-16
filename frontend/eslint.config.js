@@ -10,6 +10,9 @@ export default defineConfig([
   globalIgnores(["dist", "src/api/generated"]),
   {
     files: ["**/*.{ts,tsx}"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
     extends: [
       js.configs.recommended,
       tseslint.configs.recommendedTypeChecked,
