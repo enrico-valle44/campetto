@@ -1,4 +1,27 @@
+import { useGetAppInfo } from "@/api/generated";
 import { Button } from "@/components/ui/button";
+import { ApiError } from "@/lib/http";
+
+function ApiStatus() {
+  const { data, isPending, isError, error } = useGetAppInfo();
+
+  if (isPending) {
+    return (
+      <p className="text-sm text-muted-foreground">Connessione al server…</p>
+    );
+  }
+
+  if (isError) {
+    return (
+      <p className="text-sm text-destructive">
+        Impossibile contattare il server
+        {error instanceof ApiError ? ` (errore ${error.status})` : ""}
+      </p>
+    );
+  }
+
+  return <p className="text-sm text-muted-foreground">API v{data.version}</p>;
+}
 
 export function HomePage() {
   return (
@@ -10,6 +33,7 @@ export function HomePage() {
         </p>
       </div>
       <Button size="lg">Inizia</Button>
+      <ApiStatus />
     </section>
   );
 }
