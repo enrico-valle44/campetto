@@ -1,0 +1,24 @@
+{
+  "name": "campetto",
+  "private": true,
+  "scripts": {
+    "up": "docker compose up -d",
+    "down": "docker compose down",
+    "contract": "npm run api:build && npm run web:generate",
+
+    "api:dev": "cd backend && dotnet watch run --project src/Campetto.Api --launch-profile https",
+    "api:build": "cd backend && dotnet build",
+    "api:test": "cd backend && dotnet test",
+
+    "db:add": "cd backend && dotnet ef migrations add --project src/Campetto.Infrastructure --startup-project src/Campetto.Api --output-dir Persistence/Migrations",
+    "db:remove": "cd backend && dotnet ef migrations remove --project src/Campetto.Infrastructure --startup-project src/Campetto.Api",
+    "db:update": "cd backend && dotnet ef database update --project src/Campetto.Infrastructure --startup-project src/Campetto.Api",
+    "db:list": "cd backend && dotnet ef migrations list --project src/Campetto.Infrastructure --startup-project src/Campetto.Api",
+
+    "web:dev": "npm --prefix frontend run dev",
+    "web:build": "npm --prefix frontend run build",
+    "web:lint": "npm --prefix frontend run lint",
+    "web:test": "npm --prefix frontend run test",
+    "web:generate": "npm --prefix frontend run generate:api"
+  }
+}
