@@ -1,0 +1,35 @@
+version: 2
+
+updates:
+  # Backend packages (versions live in Directory.Packages.props)
+  - package-ecosystem: nuget
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      # One PR for all minor and patch updates, instead of one per package
+      backend-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # These packages follow the .NET version: stay on 10 (LTS)
+      - dependency-name: "Microsoft.*"
+        update-types: [version-update:semver-major]
+      - dependency-name: "Npgsql.*"
+        update-types: [version-update:semver-major]
+      - dependency-name: "Serilog.AspNetCore"
+        update-types: [version-update:semver-major]
+
+  # Frontend packages
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      frontend-minor-and-patch:
+        update-types: [minor, patch]
+
+  # Actions used in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
