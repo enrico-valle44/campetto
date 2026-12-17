@@ -13,5 +13,11 @@ export default defineConfig({
   },
   server: {
     open: true,
+    proxy: {
+      "/api": {
+        target: "https://localhost:7006",
+        secure: false,
+      },
+    },
   },
 });
