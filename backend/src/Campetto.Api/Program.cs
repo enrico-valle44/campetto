@@ -1,6 +1,9 @@
 using System.Reflection;
 
+using Campetto.Api.Validators.Auth;
 using Campetto.Infrastructure;
+
+using FluentValidation;
 
 using Scalar.AspNetCore;
 
@@ -25,6 +28,7 @@ try
     // Add services to the container.
     builder.Services.AddProblemDetails();
     builder.Services.AddControllers();
+    builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
     builder.Services.AddOpenApi();
     builder.Services.AddInfrastructure(builder.Configuration, isOpenApiExport);
 
