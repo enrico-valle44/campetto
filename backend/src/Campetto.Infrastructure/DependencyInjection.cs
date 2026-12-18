@@ -1,3 +1,4 @@
+using Campetto.Infrastructure.Email;
 using Campetto.Infrastructure.Identity;
 using Campetto.Infrastructure.Persistence;
 
@@ -14,6 +15,7 @@ public static class DependencyInjection
         return services
             .AddPersistence(configuration, isOpenApiExport)
             .AddIdentityServices()
-            .AddDataProtectionKeys(isOpenApiExport);
+            .AddDataProtectionKeys(isOpenApiExport)
+            .AddEmail(configuration, isOpenApiExport);
     }
 }
