@@ -1,5 +1,8 @@
+using Campetto.Infrastructure.Persistence;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 
 using Testcontainers.PostgreSql;
 
@@ -12,6 +15,12 @@ public sealed class CampettoApiFactory : WebApplicationFactory<Program>, IAsyncL
     public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
+        var options = new DbContextOptionsBuilder<CampettoDbContext>()
+            .UseNpgsql(_postgres.GetConnectionString()).Options;
+
+        await using var db = new CampettoDbContext(options);
+        await db.Database.MigrateAsync();
+
         _ = Server;
     }
 
