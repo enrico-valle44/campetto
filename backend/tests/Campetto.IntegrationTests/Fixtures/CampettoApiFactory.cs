@@ -34,5 +34,9 @@ public sealed class CampettoApiFactory : WebApplicationFactory<Program>, IAsyncL
     {
         builder.UseEnvironment("IntegrationTests");
         builder.UseSetting("ConnectionStrings:Default", _postgres.GetConnectionString());
+        builder.UseSetting("Email:Host", "localhost");
+        builder.UseSetting("Email:Port", "1025");
+        builder.UseSetting("Email:FromAddress", "no-reply@campetto.test");
+        builder.UseSetting("Email:FromName", "campetto");
     }
 }
