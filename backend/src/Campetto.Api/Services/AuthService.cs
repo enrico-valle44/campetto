@@ -13,7 +13,8 @@ namespace Campetto.Api.Services;
 
 public class AuthService(UserManager<User> userManager,
     IEmailService emailService,
-    IOptions<FrontendOptions> frontendOptions)
+    IOptions<FrontendOptions> frontendOptions,
+    ILogger<AuthService> logger)
 {
     public async Task RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
@@ -104,7 +105,7 @@ public class AuthService(UserManager<User> userManager,
             Se non sei stato tu, ignora questa email: il tuo account non è cambiato.
             """);
 
-        await emailService.SendAsync(message, cancellationToken);
+        await TrySendEmailAsync(message, cancellationToken);
     }
 
     private async Task SendConfirmationEmailAsync(User user, CancellationToken cancellationToken)
@@ -123,6 +124,18 @@ public class AuthService(UserManager<User> userManager,
             Il link vale 24 ore. Se non ti sei registrato tu, ignora questa email.
             """);
 
-        await emailService.SendAsync(message, cancellationToken);
+        await TrySendEmailAsync(message, cancellationToken);
+    }
+
+    private async Task TrySendEmailAsync(EmailMessage message, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await emailService.SendAsync(message, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Could not send email: {Subject}", message.Subject);
+        }
     }
 }
