@@ -18,7 +18,8 @@ internal static class IdentityRegistration
             options.Password.RequireLowercase = false;
             options.Password.RequireUppercase = false;
             options.Password.RequireNonAlphanumeric = false;
-
+            // The user name is the email: its format is checked by the request validators.
+            options.User.AllowedUserNameCharacters = string.Empty;
             options.User.RequireUniqueEmail = true;
             options.SignIn.RequireConfirmedEmail = true;
             options.Lockout.MaxFailedAccessAttempts = 5;

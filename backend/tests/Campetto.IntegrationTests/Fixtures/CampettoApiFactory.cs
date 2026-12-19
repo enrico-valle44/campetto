@@ -38,5 +38,6 @@ public sealed class CampettoApiFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseSetting("Email:Port", "1025");
         builder.UseSetting("Email:FromAddress", "no-reply@campetto.test");
         builder.UseSetting("Email:FromName", "campetto");
+        builder.UseSetting("Frontend:BaseUrl", "https://campetto.test");
     }
 }

@@ -6,3 +6,9 @@
  */
 
 export * from "./appInfoResponse";
+export * from "./confirmEmailRequest";
+export * from "./problemDetails";
+export * from "./registerRequest";
+export * from "./resendConfirmationRequest";
+export * from "./validationProblemDetails";
+export * from "./validationProblemDetailsErrors";
