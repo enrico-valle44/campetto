@@ -1,8 +1,11 @@
+using Campetto.Infrastructure.Email;
 using Campetto.Infrastructure.Persistence;
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 using Testcontainers.PostgreSql;
 
@@ -11,6 +14,7 @@ namespace Campetto.IntegrationTests.Fixtures;
 public sealed class CampettoApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18-alpine").Build();
+    public FakeEmailService Emails { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -39,5 +43,6 @@ public sealed class CampettoApiFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseSetting("Email:FromAddress", "no-reply@campetto.test");
         builder.UseSetting("Email:FromName", "campetto");
         builder.UseSetting("Frontend:BaseUrl", "https://campetto.test");
+        builder.ConfigureTestServices(services => services.AddSingleton<IEmailService>(Emails));
     }
 }
