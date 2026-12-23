@@ -30,6 +30,7 @@ internal static class ApiRegistration
         services.AddScoped<AuthService>();
         services.AddSingleton<AccessTokenService>();
         services.AddJwtAuthentication();
+        services.AddScoped<UserService>();
 
         return services;
     }
