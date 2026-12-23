@@ -12,5 +12,6 @@ export * from "./loginResponse";
 export * from "./problemDetails";
 export * from "./registerRequest";
 export * from "./resendConfirmationRequest";
+export * from "./userResponse";
 export * from "./validationProblemDetails";
 export * from "./validationProblemDetailsErrors";
