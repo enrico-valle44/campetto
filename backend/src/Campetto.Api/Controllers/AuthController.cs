@@ -44,4 +44,22 @@ public class AuthController(AuthService authService) : ControllerBase
         return Accepted();
     }
 
+    [HttpPost("login")]
+    [ProducesResponseType<LoginResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Login(LoginRequest request)
+    {
+        var accessToken = await authService.LoginAsync(request);
+
+        if (accessToken is null)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status401Unauthorized,
+                title: "Invalid credentials.");
+        }
+
+        return Ok(new LoginResponse(accessToken.Value, accessToken.ExpiresAt));
+    }
+
 }

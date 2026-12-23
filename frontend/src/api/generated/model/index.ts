@@ -7,6 +7,8 @@
 
 export * from "./appInfoResponse";
 export * from "./confirmEmailRequest";
+export * from "./loginRequest";
+export * from "./loginResponse";
 export * from "./problemDetails";
 export * from "./registerRequest";
 export * from "./resendConfirmationRequest";

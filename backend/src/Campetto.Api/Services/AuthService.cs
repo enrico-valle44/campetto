@@ -14,7 +14,8 @@ namespace Campetto.Api.Services;
 public class AuthService(UserManager<User> userManager,
     IEmailService emailService,
     IOptions<FrontendOptions> frontendOptions,
-    ILogger<AuthService> logger)
+    ILogger<AuthService> logger,
+    AccessTokenService accessTokenService)
 {
     public async Task RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
@@ -82,6 +83,35 @@ public class AuthService(UserManager<User> userManager,
             return;
 
         await SendConfirmationEmailAsync(user, cancellationToken);
+    }
+
+    public async Task<AccessToken?> LoginAsync(LoginRequest request)
+    {
+        var user = await userManager.FindByEmailAsync(request.Email);
+        if (user is null)
+        {
+            // Same work as a real check, so response time does not reveal who is registered.
+            // The default hasher ignores the user argument.
+            userManager.PasswordHasher.HashPassword(null!, request.Password);
+            return null;
+        }
+
+        var isPasswordValid = await userManager.CheckPasswordAsync(user, request.Password);
+
+        if (await userManager.IsLockedOutAsync(user))
+            return null;
+
+        if (!isPasswordValid)
+        {
+            await userManager.AccessFailedAsync(user);
+            return null;
+        }
+
+        if (!user.EmailConfirmed)
+            return null;
+
+        await userManager.ResetAccessFailedCountAsync(user);
+        return accessTokenService.Create(user);
     }
 
     private async Task<string> CreateConfirmationLinkAsync(User user)

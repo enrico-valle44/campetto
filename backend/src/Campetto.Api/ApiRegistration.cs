@@ -15,11 +15,20 @@ internal static class ApiRegistration
             .Bind(configuration.GetSection("Frontend"))
             .ValidateDataAnnotations();
 
-        if (!isOpenApiExport)
-            frontendOptionsBuilder.ValidateOnStart();
+        var jwtOptionsBuilder = services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection("Jwt"))
+            .ValidateDataAnnotations();
 
+        if (!isOpenApiExport)
+        {
+            frontendOptionsBuilder.ValidateOnStart();
+            jwtOptionsBuilder.ValidateOnStart();
+        }
+
+        ValidatorOptions.Global.LanguageManager.Enabled = false;
         services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
         services.AddScoped<AuthService>();
+        services.AddSingleton<AccessTokenService>();
 
         return services;
     }
