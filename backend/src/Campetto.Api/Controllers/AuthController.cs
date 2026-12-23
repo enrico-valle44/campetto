@@ -1,11 +1,13 @@
 using Campetto.Api.Contracts.Auth;
 using Campetto.Api.Services;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Campetto.Api.Controllers;
 
 [ApiController]
+[AllowAnonymous]
 [Route("api/auth")]
 public class AuthController(AuthService authService) : ControllerBase
 {
