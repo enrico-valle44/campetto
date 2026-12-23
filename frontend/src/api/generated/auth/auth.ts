@@ -14,6 +14,8 @@ import type {
 
 import type {
   ConfirmEmailRequest,
+  LoginRequest,
+  LoginResponse,
   ProblemDetails,
   RegisterRequest,
   ResendConfirmationRequest,
@@ -343,4 +345,94 @@ export const usePostApiAuthResendConfirmation = <
     getPostApiAuthResendConfirmationMutationOptions(options),
     queryClient,
   );
+};
+export const getPostApiAuthLoginUrl = () => {
+  return `/api/auth/login`;
+};
+
+export const postApiAuthLogin = async (
+  loginRequest: LoginRequest,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<LoginResponse> => {
+  return customFetch<LoginResponse>(getPostApiAuthLoginUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders(
+      { "Content-Type": "application/json" },
+      options?.headers,
+    ),
+    body: JSON.stringify(loginRequest),
+  });
+};
+
+export const getPostApiAuthLoginMutationKey = () =>
+  ["postApiAuthLogin"] as const;
+
+export const getPostApiAuthLoginMutationOptions = <
+  TError = ValidationProblemDetails | ProblemDetails,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postApiAuthLogin>>,
+    TError,
+    PostApiAuthLoginMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postApiAuthLogin>>,
+  TError,
+  PostApiAuthLoginMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostApiAuthLoginMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postApiAuthLogin>>,
+    PostApiAuthLoginMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return postApiAuthLogin(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostApiAuthLoginMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postApiAuthLogin>>
+>;
+export type PostApiAuthLoginMutationBody = LoginRequest;
+export type PostApiAuthLoginMutationError =
+  ValidationProblemDetails | ProblemDetails;
+export type PostApiAuthLoginMutationVariables = { data: LoginRequest };
+
+export const usePostApiAuthLogin = <
+  TError = ValidationProblemDetails | ProblemDetails,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postApiAuthLogin>>,
+      TError,
+      PostApiAuthLoginMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof postApiAuthLogin>>,
+  TError,
+  PostApiAuthLoginMutationVariables,
+  TContext
+> => {
+  return useMutation(getPostApiAuthLoginMutationOptions(options), queryClient);
 };

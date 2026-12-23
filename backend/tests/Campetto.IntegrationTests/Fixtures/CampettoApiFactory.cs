@@ -43,6 +43,7 @@ public sealed class CampettoApiFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseSetting("Email:FromAddress", "no-reply@campetto.test");
         builder.UseSetting("Email:FromName", "campetto");
         builder.UseSetting("Frontend:BaseUrl", "https://campetto.test");
+        builder.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-not-secret");
         builder.ConfigureTestServices(services => services.AddSingleton<IEmailService>(Emails));
     }
 }
