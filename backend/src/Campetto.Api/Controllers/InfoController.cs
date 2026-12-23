@@ -1,10 +1,12 @@
 using System.Reflection;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Campetto.Api.Controllers;
 
 [ApiController]
+[AllowAnonymous]
 [Route("api/info")]
 public sealed class InfoController : ControllerBase
 {

@@ -29,6 +29,7 @@ internal static class ApiRegistration
         services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
         services.AddScoped<AuthService>();
         services.AddSingleton<AccessTokenService>();
+        services.AddJwtAuthentication();
 
         return services;
     }
