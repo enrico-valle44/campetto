@@ -87,7 +87,7 @@ export const getPostApiAuthRegisterMutationKey = () =>
   ["postApiAuthRegister"] as const;
 
 export const getPostApiAuthRegisterMutationOptions = <
-  TError = ValidationProblemDetails,
+  TError = ValidationProblemDetails | ProblemDetails,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -128,11 +128,12 @@ export type PostApiAuthRegisterMutationResult = NonNullable<
   Awaited<ReturnType<typeof postApiAuthRegister>>
 >;
 export type PostApiAuthRegisterMutationBody = RegisterRequest;
-export type PostApiAuthRegisterMutationError = ValidationProblemDetails;
+export type PostApiAuthRegisterMutationError =
+  ValidationProblemDetails | ProblemDetails;
 export type PostApiAuthRegisterMutationVariables = { data: RegisterRequest };
 
 export const usePostApiAuthRegister = <
-  TError = ValidationProblemDetails,
+  TError = ValidationProblemDetails | ProblemDetails,
   TContext = unknown,
 >(
   options?: {
@@ -273,7 +274,7 @@ export const getPostApiAuthResendConfirmationMutationKey = () =>
   ["postApiAuthResendConfirmation"] as const;
 
 export const getPostApiAuthResendConfirmationMutationOptions = <
-  TError = ValidationProblemDetails,
+  TError = ValidationProblemDetails | ProblemDetails,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -316,13 +317,13 @@ export type PostApiAuthResendConfirmationMutationResult = NonNullable<
 export type PostApiAuthResendConfirmationMutationBody =
   ResendConfirmationRequest;
 export type PostApiAuthResendConfirmationMutationError =
-  ValidationProblemDetails;
+  ValidationProblemDetails | ProblemDetails;
 export type PostApiAuthResendConfirmationMutationVariables = {
   data: ResendConfirmationRequest;
 };
 
 export const usePostApiAuthResendConfirmation = <
-  TError = ValidationProblemDetails,
+  TError = ValidationProblemDetails | ProblemDetails,
   TContext = unknown,
 >(
   options?: {
