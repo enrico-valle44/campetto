@@ -2,6 +2,7 @@ using System.Reflection;
 
 using Campetto.Api;
 using Campetto.Api.Filters;
+using Campetto.Api.OpenApi;
 using Campetto.Infrastructure;
 
 using Scalar.AspNetCore;
@@ -27,7 +28,11 @@ try
     // Add services to the container.
     builder.Services.AddProblemDetails();
     builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
-    builder.Services.AddOpenApi();
+    builder.Services.AddOpenApi(options =>
+    {
+        options.AddDocumentTransformer<BearerSecurityTransformer>();
+        options.AddOperationTransformer<BearerSecurityTransformer>();
+    });
     builder.Services.AddInfrastructure(builder.Configuration, isOpenApiExport);
     builder.Services.AddApiServices(builder.Configuration, isOpenApiExport);
 
