@@ -3,21 +3,19 @@ using System.Net.Http.Json;
 
 using Campetto.Api.Contracts.Auth;
 using Campetto.Domain.Entities;
-using Campetto.Infrastructure.Email;
 using Campetto.IntegrationTests.Fixtures;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
+
+using static Campetto.IntegrationTests.Auth.AuthTestHelpers;
 
 namespace Campetto.IntegrationTests.Auth;
 
 public class RegistrationTests(CampettoApiFactory factory)
 {
     private readonly HttpClient _client = factory.CreateClient();
-    private static RegisterRequest NewRequest() => new(
-    "Mario", "Rossi", $"{Guid.NewGuid():N}@example.com", "cavallo batteria corretto", true);
 
     [Fact]
     public async Task Register_with_valid_data_sends_confirmation_email()
@@ -55,25 +53,20 @@ public class RegistrationTests(CampettoApiFactory factory)
     public async Task ConfirmEmail_with_tampered_token_returns_400()
     {
         var request = NewRequest();
-        var response = await _client.PostAsJsonAsync(
-            "/api/auth/register", request, TestContext.Current.CancellationToken);
+        var registerResponse = await _client.PostAsJsonAsync(
+             "/api/auth/register", request, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Accepted, registerResponse.StatusCode);
 
-        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
-
-        var email = Assert.Single(factory.Emails.SentTo(request.Email));
-        var confirmRequest = ReadConfirmationLink(email);
+        var confirmRequest = ReadConfirmationLink(Assert.Single(factory.Emails.SentTo(request.Email)));
         var token = confirmRequest.Token;
         var tampered = confirmRequest with { Token = (token[0] == 'A' ? "B" : "A") + token[1..] };
 
-        response = await _client.PostAsJsonAsync(
+        var confirmResponse = await _client.PostAsJsonAsync(
             "/api/auth/confirm-email", tampered, TestContext.Current.CancellationToken);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, confirmResponse.StatusCode);
 
-        await using var scope = factory.Services.CreateAsyncScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-
-        var user = await userManager.FindByEmailAsync(request.Email);
+        var user = await FindUserAsync(request.Email);
         Assert.NotNull(user);
         Assert.False(user.EmailConfirmed);
     }
@@ -82,24 +75,9 @@ public class RegistrationTests(CampettoApiFactory factory)
     public async Task ConfirmEmail_with_valid_link_confirms_user()
     {
         var request = NewRequest();
-        var response = await _client.PostAsJsonAsync(
-            "/api/auth/register", request, TestContext.Current.CancellationToken);
+        await factory.RegisterAndConfirmAsync(_client, request);
 
-        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
-
-        var email = Assert.Single(factory.Emails.SentTo(request.Email));
-        var confirmRequest = ReadConfirmationLink(email);
-
-        response = await _client.PostAsJsonAsync(
-            "/api/auth/confirm-email", confirmRequest, TestContext.Current.CancellationToken);
-
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-
-        await using var scope = factory.Services.CreateAsyncScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-
-        var user = await userManager.FindByEmailAsync(request.Email);
-
+        var user = await FindUserAsync(request.Email);
         Assert.NotNull(user);
         Assert.True(user.EmailConfirmed);
     }
@@ -108,7 +86,7 @@ public class RegistrationTests(CampettoApiFactory factory)
     public async Task Register_with_confirmed_email_returns_202_and_sends_notice()
     {
         var request = NewRequest();
-        await RegisterAndConfirmAsync(request);
+        await factory.RegisterAndConfirmAsync(_client, request);
 
         var response = await _client.PostAsJsonAsync(
             "/api/auth/register", request, TestContext.Current.CancellationToken);
@@ -151,19 +129,6 @@ public class RegistrationTests(CampettoApiFactory factory)
         Assert.True(user.EmailConfirmed);
     }
 
-    private async Task RegisterAndConfirmAsync(RegisterRequest request)
-    {
-        var registerResponse = await _client.PostAsJsonAsync(
-            "/api/auth/register", request, TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.Accepted, registerResponse.StatusCode);
-
-        var email = Assert.Single(factory.Emails.SentTo(request.Email));
-
-        var confirmResponse = await _client.PostAsJsonAsync(
-            "/api/auth/confirm-email", ReadConfirmationLink(email), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.NoContent, confirmResponse.StatusCode);
-    }
-
     private async Task<User?> FindUserAsync(string email)
     {
         await using var scope = factory.Services.CreateAsyncScope();
@@ -172,11 +137,4 @@ public class RegistrationTests(CampettoApiFactory factory)
         return await userManager.FindByEmailAsync(email);
     }
 
-    private static ConfirmEmailRequest ReadConfirmationLink(EmailMessage email)
-    {
-        var line = email.TextBody.Split('\n').Single(l => l.StartsWith("https://", StringComparison.Ordinal));
-        var query = QueryHelpers.ParseQuery(new Uri(line.Trim()).Query);
-
-        return new ConfirmEmailRequest(Guid.Parse(query["userId"].ToString()), query["token"].ToString());
-    }
 }
