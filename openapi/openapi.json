@@ -360,10 +360,10 @@
         }
       }
     },
-    "/api/user/me": {
+    "/api/users/me": {
       "get": {
         "tags": [
-          "User"
+          "Users"
         ],
         "responses": {
           "200": {
@@ -646,7 +646,7 @@
       "name": "Info"
     },
     {
-      "name": "User"
+      "name": "Users"
     }
   ]
 }

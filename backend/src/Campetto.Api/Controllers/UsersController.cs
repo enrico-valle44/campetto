@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace Campetto.Api.Controllers;
 
 [ApiController]
-[Route("api/user")]
-public class UserController(UserService userService) : ControllerBase
+[Route("api/users")]
+public class UsersController(UserService userService) : ControllerBase
 {
     [HttpGet("me")]
     [ProducesResponseType<UserResponse>(StatusCodes.Status200OK)]
