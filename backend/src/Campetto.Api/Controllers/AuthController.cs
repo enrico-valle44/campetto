@@ -3,12 +3,15 @@ using Campetto.Api.Services;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Campetto.Api.Controllers;
 
 [ApiController]
 [AllowAnonymous]
 [Route("api/auth")]
+[EnableRateLimiting(RateLimitingRegistration.AuthPolicy)]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
 public class AuthController(AuthService authService) : ControllerBase
 {
     [HttpPost("register")]
