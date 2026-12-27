@@ -23,11 +23,16 @@ internal static class ApiRegistration
             .Bind(configuration.GetSection("RateLimiting"))
             .ValidateDataAnnotations();
 
+        var refreshTokenOptionsBuilder = services.AddOptions<RefreshTokenOptions>()
+            .Bind(configuration.GetSection("RefreshToken"))
+            .ValidateDataAnnotations();
+
         if (!isOpenApiExport)
         {
             frontendOptionsBuilder.ValidateOnStart();
             jwtOptionsBuilder.ValidateOnStart();
             rateLimitOptionsBuilder.ValidateOnStart();
+            refreshTokenOptionsBuilder.ValidateOnStart();
         }
 
         ValidatorOptions.Global.LanguageManager.Enabled = false;
@@ -36,6 +41,7 @@ internal static class ApiRegistration
         services.AddSingleton<AccessTokenService>();
         services.AddJwtAuthentication();
         services.AddScoped<UserService>();
+        services.AddScoped<RefreshTokenService>();
         services.AddRateLimiting();
 
         return services;

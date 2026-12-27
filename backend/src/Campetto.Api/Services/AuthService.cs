@@ -11,11 +11,14 @@ using Microsoft.Extensions.Options;
 
 namespace Campetto.Api.Services;
 
+public record AuthTokens(AccessToken AccessToken, IssuedRefreshToken RefreshToken);
+
 public class AuthService(UserManager<User> userManager,
     IEmailService emailService,
     IOptions<FrontendOptions> frontendOptions,
     ILogger<AuthService> logger,
-    AccessTokenService accessTokenService)
+    AccessTokenService accessTokenService,
+    RefreshTokenService refreshTokenService)
 {
     public async Task RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
@@ -85,7 +88,7 @@ public class AuthService(UserManager<User> userManager,
         await SendConfirmationEmailAsync(user, cancellationToken);
     }
 
-    public async Task<AccessToken?> LoginAsync(LoginRequest request)
+    public async Task<AuthTokens?> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByEmailAsync(request.Email);
         if (user is null)
@@ -111,7 +114,9 @@ public class AuthService(UserManager<User> userManager,
             return null;
 
         await userManager.ResetAccessFailedCountAsync(user);
-        return accessTokenService.Create(user);
+        var refreshToken = await refreshTokenService.StartSessionAsync(user.Id, cancellationToken);
+
+        return new AuthTokens(accessTokenService.Create(user), refreshToken);
     }
 
     private async Task<string> CreateConfirmationLinkAsync(User user)
