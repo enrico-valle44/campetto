@@ -9,6 +9,7 @@ namespace Campetto.Infrastructure.Persistence;
 public sealed class CampettoDbContext(DbContextOptions<CampettoDbContext> options) : IdentityUserContext<User, Guid>(options), IDataProtectionKeyContext
 {
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
